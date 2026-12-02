@@ -24,7 +24,6 @@ INTENTS = {"answer", "clarify", "refuse_no_data", "refuse_unsafe"}
 
 def run_sql(sql):
     """Runs a query in read-only mode. Returns (rows, error)."""
-    #print("   RUN:", " ".join(sql.split())[:70])     # ← to verify
     con = sqlite3.connect(DB_URI, uri=True)
     try:
         return con.execute(sql).fetchall(), None
@@ -152,8 +151,9 @@ def main():
             print(f"    {detail[:110]}")
         rows.append({"id": item["id"], "system": args.system, "kind": item["kind"],
                      "question": item["question"], "mark": mark, "seconds": round(seconds, 2),
-                     "intent": output["intent"], "sql": output["sql"] or "",
-                     "detail": detail, "answer": output["answer"][:1500]})
+                     "intent": output["intent"], "sql": " ".join((output["sql"] or "").split()), #"sql": output["sql"] or "",
+                     "detail": detail, "trap": item.get("trap", ""),
+                     "answer": output["answer"][:1500]})
 
     marks = Counter(r["mark"] for r in rows)
     ok = marks["ok"]
@@ -173,3 +173,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
